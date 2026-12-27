@@ -7,9 +7,13 @@
 ## 0.4.0: Distribution & Reach
 
 ### 0.4.0 Features
-
-- **APT/Deb Packaging** – Install `forte` via standard Linux package managers
+- **APT/Deb Packaging** – Install forte via standard Linux package managers
 - **Binary Server Deployments** – Deploy Go binaries, compiled executables, and system services
+- **Signed Batch Verification** – Require signed batch archives, with atomic completion, replay protection, and verification before extraction
+- **Public Key Registration** – Add a subcommand that installs trusted public keys after fingerprint verification, with support for key rotation
+
+**0.4.0 Why This Matters**
+Package managers are the standard distribution mechanism for production tools. Binary support expands forte beyond web apps to system utilities. Signed batch verification and key registration let forte authenticate artifacts before deploying them, which matters more as it moves into system-level use.
 
 ### 0.4.0 Why This Matters
 
