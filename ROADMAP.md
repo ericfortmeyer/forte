@@ -12,9 +12,6 @@ This roadmap outlines planned features, with a focus on thoughtful design and ad
 - **Binary Server Deployments** – Deploy Go binaries, compiled executables, and system services
 - **FHS-Compliant Deployment Queue** – Move the deployment source location from /tmp to /var/spool/forte/queue, providing a dedicated, persistent spool directory for queued deployment artifacts.
 
-**0.4.0 Why This Matters**
-Package managers are the standard distribution mechanism for production tools. Binary support expands forte beyond web apps to system utilities. Signed batch verification and key registration let forte authenticate artifacts before deploying them, which matters more as it moves into system-level use.
-
 ### 0.4.0 Why This Matters
 
 Package managers are the standard distribution mechanism for production tools. Binary support expands `forte` beyond web apps to system utilities. The dedicated queue aligns deployment storage with the Filesystem Hierarchy Standard and avoids using the general-purpose temporary directory.
