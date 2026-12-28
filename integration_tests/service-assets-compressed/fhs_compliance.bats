@@ -1,7 +1,8 @@
 #!/usr/bin/env bats
 
 setup_file() {
-    cp -r ./integration_tests/testdata/fake_app-assets.tar.gz /tmp/fake_app-assets.tar.gz
+    mkdir --parents /var/spool/forte/queue
+    cp -R ./integration_tests/testdata/fake_app-assets.tar.gz /var/spool/forte/queue/fake_app-assets.tar.gz
 
     forte deploy fake_app "www-data" || exit 1
 }

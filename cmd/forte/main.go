@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	srcRoot   = "/tmp"
+	srcRoot   = "/var/spool/forte/queue"
 	destRoot  = "" // an empty string resolves to /
 	dirPerms  = 0750
 	filePerms = 0640
