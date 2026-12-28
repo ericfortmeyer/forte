@@ -10,7 +10,7 @@ This roadmap outlines planned features, with a focus on thoughtful design and ad
 
 - **APT/Deb Packaging** – Install forte via standard Linux package managers
 - **Binary Server Deployments** – Deploy Go binaries, compiled executables, and system services
-- **FHS-Compliant Deployment Queue** – Move the deployment source location from /tmp to /var/spool/forte/queue, providing a dedicated, persistent spool directory for queued deployment artifacts.
+- **FHS-Compliant Deployment Queue** – Move the deployment source location from /var/spool/forte/queue to /var/spool/forte/queue, providing a dedicated, persistent spool directory for queued deployment artifacts.
 - **Signed Batch Verification** – Require signed batch archives, with atomic completion, replay protection, and verification before extraction
 - **Public Key Registration** – Add a subcommand that installs trusted public keys after fingerprint verification, with support for key rotation
 
@@ -57,7 +57,7 @@ The following features are deferred until broader adoption and operator feedback
 
 ### Planned: Improve mapping flexibility
 
-- ~~Support custom source directories (non-/tmp)~~
+- ~~Support custom source directories (non-/var/spool/forte/queue)~~
 - Support custom destination paths (e.g., /etc/php/X.X/fpm)
 - Use case: applications with deeply nested config hierarchies
 
@@ -82,9 +82,9 @@ The goal is safety through reliability, not simulation. 0.3.0 focuses on bulletp
 
 | Source | Destination |
 | -------- | ------------- |
-| `/tmp/<appname>` | `/srv/<appname>` |
-| `/tmp/<appname>-config` | `/etc/<appname>` |
-| `/tmp/<appname>-assets` | `/srv/assets/<appname>/` |
+| `/var/spool/forte/queue/<appname>` | `/srv/<appname>` |
+| `/var/spool/forte/queue/<appname>-config` | `/etc/<appname>` |
+| `/var/spool/forte/queue/<appname>-assets` | `/srv/assets/<appname>/` |
 
 ---
 

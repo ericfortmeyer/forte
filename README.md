@@ -39,7 +39,7 @@ Result:
 - Config files → /etc/myapp/
 - **Static assets** → /srv/assets/myapp/
 
-To deploy assets, place them in `/tmp/myapp-assets` before running `deploy`. `/tmp/myapp-assets.tar.gz` is also a supported deployment source.
+To deploy assets, place them in `/var/spool/forte/queue/myapp-assets` before running `deploy`. `/var/spool/forte/queue/myapp-assets.tar.gz` is also a supported deployment source.
 
 ## Minimal API
 
@@ -57,14 +57,14 @@ usage: forte <command> [<args>]
 Behavior summary:
 
 - No configuration or flags.
-- Expected source layout: `/tmp/<app>`, `/tmp/<app>-config`, and `/tmp/<app>-assets` or `/tmp/<app>.tar.gz`, `/tmp/<app>-config.tar.gz`, and `/tmp/<app>-assets.tar.gz`.
+- Expected source layout: `/var/spool/forte/queue/<app>`, `/var/spool/forte/queue/<app>-config`, and `/var/spool/forte/queue/<app>-assets` or `/var/spool/forte/queue/<app>.tar.gz`, `/var/spool/forte/queue/<app>-config.tar.gz`, and `/var/spool/forte/queue/<app>-assets.tar.gz`.
 - Mapping:
-  - `/tmp/<app>` → `/srv/<app>`
-  - `/tmp/<app>-config` → `/etc/<app>`
-  - `/tmp/<app>-assets` → `/srv/assets/<app>/`
-  - `/tmp/<app>.tar.gz` → `/srv/<app>`
-  - `/tmp/<app>-config.tar.gz` → `/etc/<app>`
-  - `/tmp/<app>-assets.tar.gz` → `/srv/assets/<app>/`
+  - `/var/spool/forte/queue/<app>` → `/srv/<app>`
+  - `/var/spool/forte/queue/<app>-config` → `/etc/<app>`
+  - `/var/spool/forte/queue/<app>-assets` → `/srv/assets/<app>/`
+  - `/var/spool/forte/queue/<app>.tar.gz` → `/srv/<app>`
+  - `/var/spool/forte/queue/<app>-config.tar.gz` → `/etc/<app>`
+  - `/var/spool/forte/queue/<app>-assets.tar.gz` → `/srv/assets/<app>/`
 - The `-config` and `-assets` suffixes on source directories signal configuration and static assets, respectively.
 - Tarball deployment sources is supported and permissions and ownership are preserved.
 - Binaries released for amd64 and arm64 as GitHub artifacts.
@@ -93,19 +93,19 @@ Forte is under active development. If you're interested in the design direction,
 
 ## Troubleshooting notes (short)
 
-- Forte expects source directories under /tmp. Ensure your CI or build step places the app at `/tmp/<app>` and config at `/tmp/<app>-config` before running deploy.
+- Forte expects source directories under /var/spool/forte/queue. Ensure your CI or build step places the app at `/var/spool/forte/queue/<app>` and config at `/var/spool/forte/queue/<app>-config` before running deploy.
 - If files are not updated, confirm the source file timestamp is newer than the destination. Permission-only changes are a known issue.
 - If SELinux or permissions block the service, check contexts and ownership after deploy; fixes may be needed until permission-update behavior is addressed.
 
-### About /tmp as the default source location
+### About /var/spool/forte/queue as the default source location
 
-Forte expects source files in `/tmp/<app>` because:
+Forte expects source files in `/var/spool/forte/queue/<app>` because:
 
 - It's a standard FHS location for ephemeral build artifacts
 - Most CI/CD pipelines naturally place build outputs there
-- It forces cleanup discipline (don't leave production code in /tmp)
+- It forces cleanup discipline (don't leave production code in /var/spool/forte/queue)
 
-**Caveat:** If you're deploying sensitive files or need persistent staging, you may want to use a custom pipeline step to stage to another location. Future versions will support non-/tmp sources.
+**Caveat:** If you're deploying sensitive files or need persistent staging, you may want to use a custom pipeline step to stage to another location. Future versions will support non-/var/spool/forte/queue sources.
 
 ## Roadmap & investigations
 
@@ -114,7 +114,7 @@ Planned items and investigations to address current limitations:
 - Fix permission-only sync behavior (decide whether to treat permission diffs as changes, or offer an explicit flag to sync perms).
 - Implement safe rollback/transactional deploys or an atomic swap strategy to avoid partial state on failure.
 - Optional: cleanup step (configurable) to remove or archive the source after successful deploy.
-- Improve mapping flexibility (custom source/destination paths, non-/tmp sources).
+- Improve mapping flexibility (custom source/destination paths, non-/var/spool/forte/queue sources).
 - Publish package installers (deb/rpm) and integrate with distro packaging expectations.
 - Add stronger CI enforcement (commit conventions, commitizen) and automated release artifacts for amd64/arm64.
 
@@ -122,7 +122,7 @@ Planned items and investigations to address current limitations:
 
 ```zsh
 # build pipeline places artifacts:
-# /tmp/myApp /tmp/myApp-assets and /tmp/myApp-config
+# /var/spool/forte/queue/myApp /var/spool/forte/queue/myApp-assets and /var/spool/forte/queue/myApp-config
 
 ./bin/forte deploy myApp serviceuser
 # -> /srv/myApp/ /srv/assets/myApp and /etc/myApp/
@@ -142,7 +142,7 @@ Avoid introducing a top-level /srv/assets/ that mixes different server roles. Sp
 
 Static assets (CSS, JavaScript, images, fonts, etc.) are deployed to `/srv/assets/<app>/` under a shared asset store, keeping them semantically distinct from application binaries while remaining part of the app's runtime deployment:
 
-- **Source:** Place assets in `/tmp/<app>-assets/` or `/tmp/<app>-assets.tar.gz` before deploying.
+- **Source:** Place assets in `/var/spool/forte/queue/<app>-assets/` or `/var/spool/forte/queue/<app>-assets.tar.gz` before deploying.
 - **Destination:** Assets deploy to `/srv/assets/<app>/`
 - **Rationale:** A shared asset store simplifies CDN or reverse-proxy configurations, enables efficient cache invalidation per app, and keeps asset ownership clear.
 
@@ -150,7 +150,7 @@ Static assets (CSS, JavaScript, images, fonts, etc.) are deployed to `/srv/asset
 
 Build pipeline prepares:
 
-`/tmp/myapp` and `/tmp/myapp-assets` or `/tmp/myapp.tar.gz` and `/tmp/myapp-assets.tar.gz`
+`/var/spool/forte/queue/myapp` and `/var/spool/forte/queue/myapp-assets` or `/var/spool/forte/queue/myapp.tar.gz` and `/var/spool/forte/queue/myapp-assets.tar.gz`
 
 `./bin/forte deploy myapp serviceuser`
 -> `/srv/myapp/`, `/etc/myapp/`, and `/srv/assets/myapp/`
